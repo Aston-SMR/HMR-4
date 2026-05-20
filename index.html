@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>HMR Dual System</title>
+
+<style>
+:root{
+  --bg:#050505;
+  --gold:#f5d06f;
+  --gold2:#c89b3c;
+  --line:#3a2c12;
+  --text:#f7e7b3;
+  --muted:#bba676;
+  --blue:#60a5fa;
+  --red:#f87171;
+  --green:#34d399;
+  --orange:#fb923c;
+}
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  margin:0;
+  background:#000;
+  color:var(--text);
+  font-family:Arial,"Microsoft JhengHei",sans-serif;
+}
+
+.app{
+  max-width:900px;
+  margin:auto;
+  padding:8px;
+}
+
+.panel{
+  background:#111;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:8px;
+  margin-bottom:8px;
+}
+
+.logo{
+  text-align:center;
+  font-size:24px;
+  font-weight:900;
+  color:var(--gold);
+}
+
+.sub{
+  text-align:center;
+  font-size:11px;
+  color:#bba676;
+  margin-top:2px;
+}
+
+.top{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.side-title{
+  text-align:center;
+  font-weight:900;
+  margin-bottom:6px;
+}
+
+.card-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+}
+
+.card{
+  height:50px;
+  border-radius:12px;
+  border:1px solid #5a4319;
+  background:#191919;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  font-weight:900;
+}
+
+.card.span2{
+  grid-column:1 / span 2;
+}
+
+.empty{
+  color:#666;
+}
+
+.info{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr auto auto;
+  gap:6px;
+  align-items:center;
+}
+
+.score{
+  text-align:center;
+  padding:8px;
+  border-radius:12px;
+  font-weight:900;
+  background:#1a1a1a;
+  border:1px solid #4a3717;
+}
+
+.player{
+  color:var(--blue);
+}
+
+.banker{
+  color:var(--red);
+}
+
+.winner{
+  text-align:center;
+  font-size:18px;
+  font-weight:900;
+}
+
+.btn{
+  border:none;
+  border-radius:10px;
+  padding:10px;
+  font-weight:900;
+  background:linear-gradient(180deg,#f5d06f,#c89b3c);
+}
+
+.predict{
+  font-size:26px;
+  font-weight:900;
+  text-align:center;
+}
+
+.meta{
+  margin-top:5px;
+  font-size:12px;
+  text-align:center;
+  color:#d8c28a;
+  white-space:nowrap;
+  overflow:hidden;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin-top:8px;
+}
+
+.stat{
+  text-align:center;
+  border:1px solid #4a3717;
+  border-radius:12px;
+  padding:8px;
+  background:#1a1a1a;
+}
+
+.stat-name{
+  font-size:12px;
+}
+
+.stat-rate{
+  font-size:20px;
+  font-weight:900;
+}
+
+.keys{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:5px;
+}
+
+.key{
+  height:42px;
+  border:none;
+  border-radius:10px;
+  background:#191919;
+  color:#f5d06f;
+  font-size:16px;
+  font-weight:900;
+  border:1px solid #4a3717;
+}
+
+.history-item{
+  border:1px solid #4a3717;
+  border-radius:12px;
+  padding:8px;
+  margin-bottom:6px;
+  background:#181818;
+}
+
+.h-top{
+  font-size:11px;
+  color:#bba676;
+  margin-bottom:6px;
+}
+
+.h-grid{
+  display:grid;
+  grid-template-columns:110px 1fr 70px;
+  gap:6px;
+  align-items:center;
+}
+
+.h-cards{
+  font-size:12px;
+  line-height:1.5;
+}
+
+.h-metrics{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:5px;
+}
+
+.h-box{
+  border-radius:10px;
+  padding:8px 4px;
+  text-align:center;
+  font-size:11px;
+  font-weight:900;
+}
+
+.hit{
+  background:#16a34a;
+  color:#000;
+}
+
+.miss{
+  background:#dc2626;
+  color:#fff;
+}
+
+.wait{
+  background:#64748b;
+  color:#fff;
+}
+
+.actual{
+  text-align:center;
+  font-weight:900;
+  border-radius:999px;
+  padding:10px 4px;
+}
+
+@media(max-width:700px){
+
+.predict{
+  font-size:18px;
+}
+
+.meta{
+  font-size:10px;
+}
+
+.key{
+  height:34px;
+  font-size:13px;
+}
+
+.h-grid{
+  grid-template-columns:80px 1fr 55px;
+}
+
+.h-cards{
+  font-size:10px;
+}
+
+.h-box{
+  font-size:9px;
+  padding:6px 2px;
+}
+
+.actual{
+  font-size:10px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="panel">
+<div class="logo">HMR Dual System</div>
+<div class="sub">MATRIX × RUNNING × HE</div>
+</div>
+
+<div class="top">
+
+<div class="panel">
+<div class="side-title">PLAYER 閒家</div>
+<div class="card-grid">
+<div class="card empty" id="c0">P1</div>
+<div class="card empty" id="c1">P2</div>
+<div class="card span2 empty" id="c4">P3</div>
+</div>
+</div>
+
+<div class="panel">
+<div class="side-title">BANKER 莊家</div>
+<div class="card-grid">
+<div class="card empty" id="c2">B1</div>
+<div class="card empty" id="c3">B2</div>
+<div class="card span2 empty" id="c5">B3</div>
+</div>
+</div>
+
+</div>
+
+<div class="panel">
+<div class="info">
+<div class="score player" id="ps">閒 0</div>
+<div class="score banker" id="bs">莊 0</div>
+<div class="winner" id="winner">和局</div>
+<button class="btn" id="nextBtn">下一局</button>
+<button class="btn" id="clearBtn">清除</button>
+</div>
+</div>
+
+<div class="panel">
+
+<div class="predict" id="predict">
+M:-　R:-　H:-
+</div>
+
+<div class="meta" id="meta">
+M點差:-/公牌:-　R尾數:-/翻邊:-　H:-
+</div>
+
+<div class="stats">
+<div class="stat">
+<div class="stat-name">M勝率</div>
+<div class="stat-rate" id="mRate">0%</div>
+</div>
+
+<div class="stat">
+<div class="stat-name">R勝率</div>
+<div class="stat-rate" id="rRate">0%</div>
+</div>
+
+<div class="stat">
+<div class="stat-name">H勝率</div>
+<div class="stat-rate" id="hRate">0%</div>
+</div>
+</div>
+
+</div>
+
+<div class="panel">
+
+<div class="keys">
+
+<button class="key" data-v="A">A</button>
+<button class="key" data-v="2">2</button>
+<button class="key" data-v="3">3</button>
+<button class="key" data-v="4">4</button>
+<button class="key" data-v="5">5</button>
+<button class="key" data-v="6">6</button>
+<button class="key" data-v="7">7</button>
+
+<button class="key" data-v="8">8</button>
+<button class="key" data-v="9">9</button>
+<button class="key" data-v="10">10</button>
+<button class="key" data-v="J">J</button>
+<button class="key" data-v="Q">Q</button>
+<button class="key" data-v="K">K</button>
+<button class="key" id="skip">不補</button>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<div style="font-weight:900;margin-bottom:6px;">
+歷史紀錄
+</div>
+
+<div id="history"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let values=['','','','','',''];
+let step=0;
+
+let historyData=[];
+let pending=null;
+
+const order=[0,1,2,3,4,5];
+
+function v(c){
+
+if(c==='A') return 1;
+if(['10','J','Q','K'].includes(c)) return 0;
+return Number(c)||0;
+
+}
+
+function show(){
+
+for(let i=0;i<6;i++){
+
+const el=document.getElementById('c'+i);
+
+if(values[i]){
+
+el.innerText=values[i];
+el.classList.remove('empty');
+
+}else{
+
+el.classList.add('empty');
+
+if(i===0) el.innerText='P1';
+if(i===1) el.innerText='P2';
+if(i===2) el.innerText='B1';
+if(i===3) el.innerText='B2';
+if(i===4) el.innerText='P3';
+if(i===5) el.innerText='B3';
+
+}
+
+}
+
+const p=(v(values[0])+v(values[1])+v(values[4]))%10;
+const b=(v(values[2])+v(values[3])+v(values[5]))%10;
+
+document.getElementById('ps').innerText='閒 '+p;
+document.getElementById('bs').innerText='莊 '+b;
+
+let actual='和';
+
+if(p>b) actual='閒';
+if(b>p) actual='莊';
+
+document.getElementById('winner').innerText=actual+'局';
+
+const M=calcM();
+const R=calcR();
+const H=calcH();
+
+if(!pending){
+
+document.getElementById('predict').innerHTML=
+'M:'+color(M.pick)+'　R:'+color(R.pick)+'　H:'+color(H.pick);
+
+document.getElementById('meta').innerText=
+'M點差:'+M.diff+'/公牌:'+M.public+
+'　R尾數:'+R.tail+'/翻邊:'+R.flip+
+'　H:'+H.num;
+
+}else{
+
+document.getElementById('predict').innerHTML=
+'M:'+color(pending.m)+'　R:'+color(pending.r)+'　H:'+color(pending.h);
+
+document.getElementById('meta').innerText=
+pending.meta;
+
+}
+
+renderHistory();
+
+}
+
+function color(t){
+
+if(t==='閒') return '<span style="color:#60a5fa">'+t+'</span>';
+if(t==='莊') return '<span style="color:#f87171">'+t+'</span>';
+
+return t;
+
+}
+
+function calcM(){
+
+let p=v(values[0])+v(values[1]);
+let b=v(values[2])+v(values[3]);
+
+let diff=Math.abs(p-b);
+
+let publicCount=[values[0],values[1],values[2],values[3]]
+.filter(x=>['10','J','Q','K'].includes(x)).length;
+
+let publicState=publicCount%2===0?'正':'負';
+
+let pick=publicState==='正'
+? (diff%2===0?'閒':'莊')
+: (diff%2===0?'莊':'閒');
+
+return{
+pick,
+diff,
+public:publicState
+};
+
+}
+
+function calcR(){
+
+let p=(v(values[0])+v(values[1]))%10;
+let b=(v(values[2])+v(values[3]))%10;
+
+let tail=p+b;
+
+let flip=(values[4]||values[5])?'是':'否';
+
+let pick=tail>=10?'莊':'閒';
+
+if(flip==='是'){
+
+pick=pick==='閒'?'莊':'閒';
+
+}
+
+return{
+pick,
+tail,
+flip
+};
+
+}
+
+function calcH(){
+
+let p1=Math.max(v(values[0]),v(values[1]))-
+Math.min(v(values[0]),v(values[1]));
+
+let b1=Math.max(v(values[2]),v(values[3]))-
+Math.min(v(values[2]),v(values[3]));
+
+let base=Math.max(p1,b1)-Math.min(p1,b1);
+
+let extra=0;
+
+if(values[4]) extra+=v(values[4])/2;
+if(values[5]) extra-=v(values[5])/2;
+
+let final=Math.abs(base-extra);
+
+if(final>3){
+
+final=final/2;
+
+}
+
+if(!values[4]&&!values[5]){
+
+final=final/2;
+final=final/2;
+
+}
+
+final=Math.round(final*100)/100;
+
+let pick='莊';
+
+if(final<=2) pick='閒';
+
+return{
+pick,
+num:final
+};
+
+}
+
+function renderHistory(){
+
+const box=document.getElementById('history');
+
+if(historyData.length===0 && !pending){
+
+box.innerHTML='';
+
+return;
+
+}
+
+let html='';
+
+if(pending){
+
+html+=historyBlock(
+'待開',
+pending.player,
+pending.banker,
+pending.m,
+'-',
+pending.r,
+'-',
+pending.h,
+'-',
+'-'
+);
+
+}
+
+historyData.forEach(h=>{
+
+html+=historyBlock(
+'已開',
+h.player,
+h.banker,
+h.m,
+h.ms,
+h.r,
+h.rs,
+h.h,
+h.hs,
+h.actual
+);
+
+});
+
+box.innerHTML=html;
+
+}
+
+function historyBlock(type,p,b,m,ms,r,rs,h,hs,actual){
+
+return `
+<div class="history-item">
+
+<div class="h-top">${type}</div>
+
+<div class="h-grid">
+
+<div class="h-cards">
+<div>閒：${p}</div>
+<div>莊：${b}</div>
+</div>
+
+<div class="h-metrics">
+
+<div class="h-box ${statusClass(ms)}">
+M<br>${m}<br>${ms}
+</div>
+
+<div class="h-box ${statusClass(rs)}">
+R<br>${r}<br>${rs}
+</div>
+
+<div class="h-box ${statusClass(hs)}">
+H<br>${h}<br>${hs}
+</div>
+
+</div>
+
+<div class="actual ${actual==='閒'?'hit':actual==='莊'?'miss':'wait'}">
+${actual}
+</div>
+
+</div>
+
+</div>
+`;
+
+}
+
+function statusClass(v){
+
+if(v==='準') return 'hit';
+if(v==='失敗') return 'miss';
+
+return 'wait';
+
+}
+
+document.querySelectorAll('[data-v]').forEach(btn=>{
+
+btn.onclick=()=>{
+
+if(step>=6) return;
+
+values[order[step]]=btn.dataset.v;
+
+step++;
+
+show();
+
+};
+
+});
+
+document.getElementById('skip').onclick=()=>{
+
+if(step>=6) return;
+
+step++;
+
+show();
+
+};
+
+document.getElementById('clearBtn').onclick=()=>{
+
+values=['','','','','',''];
+step=0;
+
+show();
+
+};
+
+document.getElementById('nextBtn').onclick=()=>{
+
+const p=(v(values[0])+v(values[1])+v(values[4]))%10;
+const b=(v(values[2])+v(values[3])+v(values[5]))%10;
+
+let actual='和';
+
+if(p>b) actual='閒';
+if(b>p) actual='莊';
+
+if(pending){
+
+historyData.unshift({
+
+player:pending.player,
+banker:pending.banker,
+
+m:pending.m,
+r:pending.r,
+h:pending.h,
+
+ms:pending.m===actual?'準':'失敗',
+rs:pending.r===actual?'準':'失敗',
+hs:pending.h===actual?'準':'失敗',
+
+actual
+
+});
+
+if(historyData.length>10){
+
+historyData.pop();
+
+}
+
+}
+
+const M=calcM();
+const R=calcR();
+const H=calcH();
+
+pending={
+
+player:
+(values[0]||'-')+' '+
+(values[1]||'-')+' '+
+(values[4]||'-'),
+
+banker:
+(values[2]||'-')+' '+
+(values[3]||'-')+' '+
+(values[5]||'-'),
+
+m:M.pick,
+r:R.pick,
+h:H.pick,
+
+meta:
+'M點差:'+M.diff+'/公牌:'+M.public+
+'　R尾數:'+R.tail+'/翻邊:'+R.flip+
+'　H:'+H.num
+
+};
+
+values=['','','','','',''];
+step=0;
+
+show();
+
+};
+
+show();
+
+</script>
+
+</body>
+</html>
